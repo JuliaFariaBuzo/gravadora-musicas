@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gravadora - Catálogo Musical</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --danger: #ef4444;
+            --border: #334155;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container { width: 100%; max-width: 1000px; }
+        h1 { margin-bottom: 0.25rem; }
+        p.subtitle { color: var(--muted); margin-top: 0; margin-bottom: 2rem; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        .card h2 { margin-top: 0; font-size: 1.15rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; }
+        label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.35rem; margin-top: 0.85rem; }
+        input, select {
+            width: 100%;
+            padding: 0.65rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #0f172a;
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+        button {
+            width: 100%;
+            margin-top: 1.25rem;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 8px;
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background: var(--accent-hover); }
+        button.btn-delete {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 0.35rem 0.65rem;
+            margin: 0;
+            width: auto;
+            font-size: 0.8rem;
+        }
+        button.btn-delete:hover { background: var(--danger); color: white; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.85rem;
+            border-bottom: 1px solid var(--border);
+        }
+        th { color: var(--muted); font-size: 0.85rem; text-transform: uppercase; }
+        .badge {
+            background: #312e81;
+            color: #c7d2fe;
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Painel da Gravadora</h1>
+    <p class="subtitle">Cadastre artistas, estilos musicais e gerencie o catálogo de faixas.</p>
+
+    <div class="grid">
+        <!-- Card Artista -->
+        <div class="card">
+            <h2>1. Novo Artista</h2>
+            <form id="formArtista">
+                <label for="artistaNome">Nome do Artista / Banda</label>
+                <input type="text" id="artistaNome" placeholder="Ex: Legião Urbana" required>
+
+                <label for="artistaNacionalidade">Nacionalidade</label>
+                <input type="text" id="artistaNacionalidade" placeholder="Ex: Brasileira">
+
+                <button type="submit">Salvar Artista</button>
+            </form>
+        </div>
+
+        <!-- Card Estilo Musical -->
+        <div class="card">
+            <h2>2. Novo Estilo Musical</h2>
+            <form id="formEstilo">
+                <label for="estiloNome">Nome do Estilo</label>
+                <input type="text" id="estiloNome" placeholder="Ex: Rock Nacional" required>
+
+                <button type="submit">Salvar Estilo</button>
+            </form>
+        </div>
+
+        <!-- Card Música -->
+        <div class="card">
+            <h2>3. Nova Música</h2>
+            <form id="formMusica">
+                <label for="musicaTitulo">Título da Música</label>
+                <input type="text" id="musicaTitulo" placeholder="Ex: Tempo Perdido" required>
+
+                <label for="musicaDuracao">Duração (em segundos)</label>
+                <input type="number" id="musicaDuracao" placeholder="Ex: 302" min="1" required>
+
+                <label for="musicaArtista">Artista</label>
+                <select id="musicaArtista" required>
+                    <option value="">Carregando artistas...</option>
+                </select>
+
+                <label for="musicaEstilo">Estilo Musical</label>
+                <select id="musicaEstilo" required>
+                    <option value="">Carregando estilos...</option>
+                </select>
+
+                <button type="submit">Cadastrar Música</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabela de Músicas -->
+    <div class="card">
+        <h2>Catálogo de Músicas Cadastradas</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Título</th>
+                <th>Artista</th>
+                <th>Estilo</th>
+                <th>Duração</th>
+                <th>Ações</th>
+            </tr>
+            </thead>
+            <tbody id="tabelaMusicas">
+            <tr><td colspan="6">Carregando catálogo...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Formata segundos (ex: 302) para mm:ss (05:02)
+    function formatarDuracao(segundos) {
+        const min = Math.floor(segundos / 60);
+        const seg = segundos % 60;
+        return `${String(min).padStart(2, '0')}:${String(seg).padStart(2, '0')}`;
+    }
+
+    // Carrega Artistas no <select>
+    async function carregarArtistas() {
+        const res = await fetch('/artistas');
+        const artistas = await res.json();
+        const select = document.getElementById('musicaArtista');
+        select.innerHTML = artistas.length
+            ? '<option value="">Selecione um artista...</option>'
+            : '<option value="">Cadastre um artista primeiro</option>';
+
+        artistas.forEach(a => {
+            select.innerHTML += `<option value="${a.id}">${a.nome}</option>`;
+        });
+    }
+
+    // Carrega Estilos no <select>
+    async function carregarEstilos() {
+        const res = await fetch('/estilos');
+        const estilos = await res.json();
+        const select = document.getElementById('musicaEstilo');
+        select.innerHTML = estilos.length
+            ? '<option value="">Selecione um estilo...</option>'
+            : '<option value="">Cadastre um estilo primeiro</option>';
+
+        estilos.forEach(e => {
+            select.innerHTML += `<option value="${e.id}">${e.nome}</option>`;
+        });
+    }
+
+    // Carrega Músicas na Tabela
+    async function carregarMusicas() {
+        const res = await fetch('/musicas');
+        const musicas = await res.json();
+        const tbody = document.getElementById('tabelaMusicas');
+
+        if (!musicas.length) {
+            tbody.innerHTML = '<tr><td colspan="6" style="color: #94a3b8;">Nenhuma música cadastrada ainda.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = musicas.map(m => `
+            <tr>
+                <td>#${m.id}</td>
+                <td><strong>${m.titulo}</strong></td>
+                <td>${m.nomeArtista}</td>
+                <td><span class="badge">${m.nomeEstilo}</span></td>
+                <td>${formatarDuracao(m.duracaoSegundos)} (${m.duracaoSegundos}s)</td>
+                <td>
+                    <button class="btn-delete" onclick="deletarMusica(${m.id})">Excluir</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // Salvar Artista
+    document.getElementById('formArtista').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const body = {
+            nome: document.getElementById('artistaNome').value,
+            nacionalidade: document.getElementById('artistaNacionalidade').value
+        };
+        const res = await fetch('/artistas', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        if (res.ok) {
+            e.target.reset();
+            carregarArtistas();
+        } else {
+            alert('Erro ao salvar artista.');
+        }
+    });
+
+    // Salvar Estilo
+    document.getElementById('formEstilo').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const body = { nome: document.getElementById('estiloNome').value };
+        const res = await fetch('/estilos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        if (res.ok) {
+            e.target.reset();
+            carregarEstilos();
+        } else {
+            alert('Erro ao salvar estilo (verifique se já não existe).');
+        }
+    });
+
+    // Salvar Música
+    document.getElementById('formMusica').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const body = {
+            titulo: document.getElementById('musicaTitulo').value,
+            duracaoSegundos: Number(document.getElementById('musicaDuracao').value),
+            artistaId: Number(document.getElementById('musicaArtista').value),
+            estiloMusicalId: Number(document.getElementById('musicaEstilo').value)
+        };
+        const res = await fetch('/musicas', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        if (res.ok) {
+            e.target.reset();
+            carregarMusicas();
+        } else {
+            alert('Erro ao cadastrar música. Verifique se selecionou artista e estilo.');
+        }
+    });
+
+    // Deletar Música
+    async function deletarMusica(id) {
+        if (!confirm('Deseja realmente excluir esta música?')) return;
+        const res = await fetch(`/musicas/${id}`, { method: 'DELETE' });
+        if (res.ok) carregarMusicas();
+    }
+
+    // Inicializa tudo ao abrir a página
+    carregarArtistas();
+    carregarEstilos();
+    carregarMusicas();
+</script>
+</body>
+</html>
