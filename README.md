@@ -39,7 +39,7 @@ src/main/
     └── application.properties      # Configurações de banco e JPA
 ```
 
-    ---
+---
 
 ## 👩‍💻 Autora
 
