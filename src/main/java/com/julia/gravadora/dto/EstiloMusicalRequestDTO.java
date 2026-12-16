@@ -2,7 +2,7 @@ package com.julia.gravadora.dto;
 
 import jakarta.validation.constraints.NotBlank;
 
-public record EstiloMusicalRecordDTO(
+public record EstiloMusicalRequestDTO(
         @NotBlank(message = "O estilo musical é obrigatório")
         String nome
 ) {
