@@ -37,7 +37,7 @@ src/main/
     ├── static/
     │   └── index.html              # Interface web integrada (CRUD visual)
     └── application.properties      # Configurações de banco e JPA
-
+```
 
     ---
 
