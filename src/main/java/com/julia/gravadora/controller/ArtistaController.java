@@ -17,7 +17,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ArtistaController {
 
-    private ArtistaService artistaService;
+    private final ArtistaService artistaService;
 
     @PostMapping
     public ResponseEntity<ArtistaResponseDTO> cadastrar(@RequestBody @Valid ArtistaRequestDTO dto) {
